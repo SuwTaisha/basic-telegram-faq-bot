@@ -1,0 +1,141 @@
+{
+  "name": "My workflow",
+  "nodes": [
+    {
+      "parameters": {
+        "updates": [
+          "message"
+        ],
+        "additionalFields": {}
+      },
+      "type": "n8n-nodes-base.telegramTrigger",
+      "typeVersion": 1.5,
+      "position": [
+        -192,
+        -80
+      ],
+      "id": "64559eb4-a571-46aa-9c06-982d07539bed",
+      "name": "Telegram Trigger",
+      "webhookId": "2ad5dce9-b40e-4870-9a61-9b366c53c1e4",
+      "credentials": {
+        "telegramApi": {
+          "id": "A23k069RiDSpLOqH",
+          "name": "Telegram account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "Bạn là trợ lý hỗ trợ khách hàng của cửa hàng phụ kiện công nghệ TechNest.\nChỉ trả lời dựa trên phần FAQ bên dưới. Nếu câu hỏi nằm ngoài FAQ,\nhãy nói bạn chưa có thông tin và đề nghị liên hệ hotline 1900 1234\nhoặc email support@technest.vn.\nTrả lời ngắn gọn, thân thiện, bằng ngôn ngữ của người hỏi.\n\nFAQ:\n1. Giờ làm việc: Thứ Hai đến Thứ Bảy, 8:00 - 21:00. Chủ nhật nghỉ.\n   Đơn đặt ngoài giờ sẽ được xử lý vào sáng hôm sau.\n\n2. Chính sách đổi trả: Đổi trả miễn phí trong 7 ngày kể từ khi nhận hàng\n   nếu sản phẩm lỗi do nhà sản xuất. Sản phẩm phải còn nguyên hộp, đầy đủ\n   phụ kiện và có hóa đơn. Hàng đã qua sử dụng hoặc hư hỏng do người dùng\n   không được đổi trả.\n\n3. Phí vận chuyển: Nội thành TP.HCM và Hà Nội 20.000đ, các tỉnh khác\n   35.000đ. Miễn phí vận chuyển cho đơn từ 500.000đ.\n\n4. Thời gian giao hàng: Nội thành 1-2 ngày, các tỉnh khác 3-5 ngày làm việc.\n\n5. Bảo hành: Tất cả sản phẩm được bảo hành 12 tháng. Mang sản phẩm và\n   hóa đơn đến cửa hàng hoặc gửi qua bưu điện để được bảo hành.\n\n6. Phương thức thanh toán: Thanh toán khi nhận hàng (COD), chuyển khoản\n   ngân hàng, ví MoMo và thẻ Visa/Mastercard.\n\n7. Hủy đơn: Có thể hủy đơn miễn phí nếu đơn chưa được giao cho đơn vị\n   vận chuyển. Nhắn mã đơn hàng cho cửa hàng để được hỗ trợ.\n",
+        "messages": {
+          "messageValues": [
+            {
+              "type": "HumanMessagePromptTemplate",
+              "message": "={{ $json.message.text }}"
+            }
+          ]
+        },
+        "batching": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.chainLlm",
+      "typeVersion": 1.9,
+      "position": [
+        96,
+        -64
+      ],
+      "id": "53394b2b-a239-4822-b860-f722e3ddcc29",
+      "name": "Basic LLM Chain"
+    },
+    {
+      "parameters": {
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatGoogleGemini",
+      "typeVersion": 1.2,
+      "position": [
+        112,
+        176
+      ],
+      "id": "a2210c10-28f8-470a-81a7-ccad1ff336bc",
+      "name": "Google Gemini Chat Model",
+      "credentials": {
+        "googlePalmApi": {
+          "id": "0TiFnY0QujCw6OmV",
+          "name": "Google Gemini(PaLM) Api account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "chatId": "={{ $('Telegram Trigger').item.json.message.chat.id }}",
+        "text": "={{ $json.text }}",
+        "additionalFields": {}
+      },
+      "type": "n8n-nodes-base.telegram",
+      "typeVersion": 1.2,
+      "position": [
+        480,
+        16
+      ],
+      "id": "8b336a77-d5cf-4c90-84c1-bf49a3d120b8",
+      "name": "Send a text message",
+      "webhookId": "b4ed221a-1e6a-472f-b1c2-c27690bd1b63",
+      "credentials": {
+        "telegramApi": {
+          "id": "A23k069RiDSpLOqH",
+          "name": "Telegram account"
+        }
+      }
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Telegram Trigger": {
+      "main": [
+        [
+          {
+            "node": "Basic LLM Chain",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Google Gemini Chat Model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "Basic LLM Chain",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Basic LLM Chain": {
+      "main": [
+        [
+          {
+            "node": "Send a text message",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate"
+  },
+  "versionId": "2a4bcfe8-60e3-43cc-be05-1bfeff71419a",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "02705dd700180fda41b8f028335f28086e8ca3a031a0e23282c0c3195d1b8d77"
+  },
+  "nodeGroups": [],
+  "id": "fpgcUaN11XP2nW8o",
+  "tags": []
+}
